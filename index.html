@@ -4,63 +4,72 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101114">
+  <meta name="description" content="A private, browser-based AI chat that runs on your device.">
   <title>Local Memory — AI chat in your browser</title>
   <style>
     :root{color-scheme:dark;--bg:#101114;--panel:#181a20;--panel2:#20232b;--line:#2c303a;--text:#f2f3f5;--muted:#a0a5b1;--accent:#a7f3d0;--accent-ink:#10231b;--danger:#ff8c8c}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -30%,#26352e 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}
-    header,footer{width:min(920px,100%);margin:auto;padding:20px 24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.brand{font-weight:750;letter-spacing:.02em}.brand span{color:var(--accent)}
-    .header-tools{display:flex;align-items:center;gap:9px}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#687080}.dot.ready{background:var(--accent)}.dot.busy{background:#fbbf24;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.35}}
-    main{width:min(780px,100%);margin:0 auto;padding:32px 24px 20px;display:flex;flex-direction:column;min-height:0}.intro{margin:auto 0 22px;text-align:center}.intro h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:0 0 12px;letter-spacing:-.04em}.intro p{max-width:540px;margin:auto;color:var(--muted)}
-    .chat{display:flex;flex-direction:column;gap:14px;max-height:min(52vh,520px);overflow:auto;padding:4px 2px 18px;scroll-behavior:smooth}.message{max-width:86%;padding:13px 16px;border:1px solid var(--line);border-radius:17px;background:var(--panel);white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-end;background:#20382e;border-color:#315b48}.message.assistant{align-self:flex-start}.message .role{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:5px}.message.user .role{color:var(--accent)}
-    .composer{border:1px solid #3a3e48;background:var(--panel);border-radius:20px;padding:10px;display:flex;align-items:flex-end;gap:10px;box-shadow:0 12px 40px #0004}.composer textarea{resize:vertical;min-height:46px;max-height:160px;flex:1;background:transparent;color:var(--text);border:0;outline:0;padding:11px 9px;font:inherit}.composer textarea::placeholder{color:#777e8b}button,select{font:inherit;color:var(--text)}button{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:9px 12px;cursor:pointer}button:hover:not(:disabled){border-color:#69717e}button:disabled{opacity:.48;cursor:not-allowed}.send{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;padding:10px 16px}.small{font-size:12px;padding:7px 10px}.profile{max-width:130px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 9px}.notice{font-size:12px;color:var(--muted);text-align:center;min-height:22px;margin-top:8px}.notice.error{color:var(--danger)}.notice a{color:var(--accent)}footer{font-size:12px;color:var(--muted);text-align:center;padding-top:10px;padding-bottom:24px}.actions{display:flex;gap:8px}#start{margin-top:20px;background:var(--accent);color:var(--accent-ink);border:0;font-weight:700;padding:11px 18px}.hidden{display:none!important}
-    @media(max-width:560px){header,footer{padding:15px 16px}main{padding:24px 15px 14px}.status{display:none}.message{max-width:94%}.intro{margin-top:18px}.profile{max-width:100px}}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -30%,#26352e 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column}
+    header,footer{width:min(920px,100%);margin:auto;padding:20px 24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.brand{font-weight:800;letter-spacing:.13em}.brand span{color:var(--accent)}
+    .header-tools{display:flex;align-items:center;gap:9px}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#747985}.dot.ready{background:var(--accent)}.dot.busy{background:#fbbf24;animation:pulse 1s infinite alternate}.dot.error{background:var(--danger)}@keyframes pulse{to{opacity:.35}}
+    select,button,textarea{font:inherit;color:inherit}select,.small{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 10px}.small{cursor:pointer}.small:hover{border-color:var(--accent)}
+    main{width:min(780px,100%);margin:0 auto;padding:32px 24px 20px;display:flex;flex:1;flex-direction:column;min-height:0}.intro{margin:auto 0 22px;text-align:center}.intro h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:0 0 14px;letter-spacing:-.04em}.intro p{max-width:570px;margin:0 auto 20px;color:var(--muted)}
+    .primary{border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:750;padding:12px 18px;cursor:pointer}.primary:hover{filter:brightness(1.06)}.primary:disabled{opacity:.65;cursor:wait}
+    .chat{display:flex;flex-direction:column;gap:14px;max-height:min(58vh,600px);overflow:auto;padding:4px 2px 18px;scroll-behavior:smooth}.message{max-width:86%;padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-end;background:#26352e;border-color:#3a5146}.message.assistant{align-self:flex-start}.role{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em}.message.error{border-color:#713b42;color:#ffd2d2}
+    .composer{border:1px solid #3a3e48;background:var(--panel);border-radius:20px;padding:10px;display:flex;align-items:flex-end;gap:10px;box-shadow:0 12px 40px #0004}.composer textarea{resize:vertical;min-height:44px;max-height:180px;flex:1;border:0;outline:0;background:transparent;padding:10px}.send{border:0;border-radius:12px;padding:10px 15px;background:var(--accent);color:var(--accent-ink);font-weight:750;cursor:pointer}.send:disabled{opacity:.5;cursor:wait}.notice{margin:13px 2px 0;color:var(--muted);font-size:13px;text-align:center;min-height:1.5em}.notice.error{color:var(--danger)}.hidden{display:none!important}footer{color:var(--muted);font-size:12px;text-align:center;border-top:1px solid var(--line)}
+    @media(max-width:560px){header,footer{padding:15px 16px}main{padding:24px 15px 14px}.status{display:none}.message{max-width:94%}.intro{margin-top:18px}.header-tools{gap:6px}select{max-width:95px}}
   </style>
 </head>
 <body>
   <header>
     <div class="brand">LOCAL <span>MEMORY</span></div>
     <div class="header-tools">
-      <span class="status"><i id="dot" class="dot"></i><span id="status">Model not loaded</span></span>
-      <select id="profile" class="profile" aria-label="Local profile"></select>
-      <div class="actions"><button id="clear" class="small" title="Clear this profile's saved chat">Clear chat</button></div>
+      <span class="status"><i id="dot" class="dot"></i><span id="status">Ready to start</span></span>
+      <select id="profile" aria-label="Local profile"><option>You</option><option>Person 2</option></select>
+      <button id="clear" class="small" type="button" title="Clear this profile's saved chat">Clear chat</button>
     </div>
   </header>
   <main>
     <section class="intro" id="intro">
       <h1>A little more room<br>for your thoughts.</h1>
       <p>Your chat stays in this browser. The AI model runs on your device after its first download—no account, server, or app install.</p>
-      <button id="start">Load the on-device AI</button>
+      <button id="start" class="primary" type="button">Load the on-device AI</button>
     </section>
     <section id="chat" class="chat" aria-live="polite" aria-label="Chat messages"></section>
     <form id="form" class="composer hidden">
-      <textarea id="prompt" maxlength="4000" rows="1" placeholder="Message Local Memory…" aria-label="Message"></textarea>
+      <textarea id="prompt" maxlength="4000" rows="1" placeholder="Message Local Memory…" aria-label="Message" required></textarea>
       <button id="send" class="send" type="submit">Send</button>
     </form>
-    <div id="notice" class="notice" role="status">First load downloads the AI model (about 350 MB); your browser can reuse it afterward.</div>
+    <div id="notice" class="notice" role="status">Click “Load the on-device AI” to begin. The first model download is about 350 MB.</div>
   </main>
   <footer>Chats are saved only in this browser's local storage. Anyone using this browser profile may be able to see them.</footer>
 <script type="module">
   const MODEL = 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
   const STORE = 'local-memory-browser-v1';
   const $ = (id) => document.getElementById(id);
-  const chat = $('chat'), form = $('form'), prompt = $('prompt'), notice = $('notice');
+  const chat = $('chat'), form = $('form'), promptBox = $('prompt'), notice = $('notice');
   let engine = null, loading = false, busy = false;
   let data = loadData();
-  function loadData(){try{const saved=JSON.parse(localStorage.getItem(STORE)||'{}');return {profile:saved.profile||'You',chats:saved.chats||{}}}catch{return {profile:'You',chats:{}}}}
+  function loadData(){try{const saved=JSON.parse(localStorage.getItem(STORE)||'{}');return {profile:saved.profile||'You',chats:saved.chats&&typeof saved.chats==='object'?saved.chats:{}}}catch{return {profile:'You',chats:{}}}}
   function save(){try{localStorage.setItem(STORE,JSON.stringify(data))}catch{setNotice('Could not save chat: browser storage may be full.','error')}}
-  function history(){return data.chats[data.profile] ||= []}
+  function history(){if(!Array.isArray(data.chats[data.profile]))data.chats[data.profile]=[];return data.chats[data.profile]}
   function setNotice(text,kind=''){notice.textContent=text;notice.className='notice'+(kind?' '+kind:'')}
   function setStatus(text,state=''){ $('status').textContent=text; $('dot').className='dot'+(state?' '+state:'') }
-  function profiles(){const sel=$('profile');sel.replaceChildren();const names=[...new Set(['You','Person 2',data.profile])];for(const name of names){const o=document.createElement('option');o.value=name;o.textContent=name;sel.append(o)}sel.value=data.profile}
-  function addMessage(role,text){const bubble=document.createElement('article');bubble.className='message '+role;const label=document.createElement('div');label.className='role';label.textContent=role==='user'?data.profile:'Local AI';const body=document.createElement('div');body.textContent=text;bubble.append(label,body);chat.append(bubble);chat.scrollTop=chat.scrollHeight}
-  function render(){chat.replaceChildren();for(const m of history())addMessage(m.role,m.content);$('intro').classList.toggle('hidden',history().length>0||!engine);form.classList.toggle('hidden',!engine)}
-  async function start(){if(engine||loading)return;loading=true;$('start').disabled=true;setNotice('Starting up. The first download may take a few minutes…');setStatus('Downloading model','busy');try{if(!('gpu'in navigator))throw new Error('WebGPU is not available in this browser. Try a recent version of Chrome, Edge, or another WebGPU-enabled browser.');const {CreateMLCEngine}=await import('https://esm.run/@mlc-ai/web-llm');engine=await CreateMLCEngine(MODEL,{initProgressCallback:(p)=>{const msg=p.text||'Preparing model…';setNotice(msg);setStatus('Loading model','busy')}});setStatus('Ready','ready');setNotice('Ready. Your messages stay in this browser.');render();prompt.focus()}catch(e){setStatus('Not ready');setNotice(e.message||'Could not load the model. Check your connection and try again.','error');$('start').disabled=false}finally{loading=false}}
+  function addMessage(role,text){const bubble=document.createElement('article');bubble.className='message '+role;const label=document.createElement('div');label.className='role';label.textContent=role==='user'?'You':'Assistant';const body=document.createElement('div');body.textContent=text;bubble.append(label,body);chat.append(bubble);chat.scrollTop=chat.scrollHeight;return body}
+  function render(){chat.replaceChildren();for(const m of history())addMessage(m.role,m.content);$('intro').classList.toggle('hidden',history().length>0);form.classList.toggle('hidden',!engine);$('start').classList.toggle('hidden',!!engine);}
+  async function start(){if(engine||loading)return;loading=true;const button=$('start');button.disabled=true;button.textContent='Starting…';setNotice('Loading the AI engine. The first download may take a few minutes…');setStatus('Loading model','busy');
+    try{if(!('gpu' in navigator))throw new Error('WebGPU is not available in this browser. Try a recent desktop version of Chrome or Edge.');const {CreateMLCEngine}=await import('https://esm.sh/@mlc-ai/web-llm');engine=await CreateMLCEngine(MODEL,{initProgressCallback:(progress)=>{const text=progress.text||'Preparing model…';setNotice(text);setStatus('Loading model','busy')}});setStatus('AI ready','ready');setNotice('AI is ready. This browser profile keeps its own chat.');render();promptBox.focus();}
+    catch(error){console.error('AI model startup failed:',error);setStatus('Could not load model','error');setNotice(error?.message||'Could not load the AI model. Check your connection and try again.','error');button.disabled=false;button.textContent='Retry loading the AI';}
+    finally{loading=false}}
   $('start').addEventListener('click',start);
-  $('profile').addEventListener('change',()=>{data.profile=$('profile').value;save();render()});
-  $('clear').addEventListener('click',()=>{if(history().length&&confirm(`Delete ${data.profile}'s saved chat from this browser?`)){data.chats[data.profile]=[];save();render()}});
-  form.addEventListener('submit',async(e)=>{e.preventDefault();const text=prompt.value.trim();if(!text||busy||!engine)return;busy=true;prompt.value='';history().push({role:'user',content:text});save();render();$('send').disabled=true;setStatus('Thinking','busy');try{const response=await engine.chat.completions.create({messages:history().map(m=>({role:m.role,content:m.content})),temperature:.7});const answer=response.choices?.[0]?.message?.content?.trim();if(!answer)throw new Error('The model returned an empty response.');history().push({role:'assistant',content:answer});save();render();setStatus('Ready','ready');setNotice('')}catch(err){history().pop();history().pop();history().push({role:'assistant',content:`Sorry, I couldn't complete that reply. ${err.message||'Try again.'}`});save();render();setStatus('Ready','ready')}finally{busy=false;$('send').disabled=false;prompt.focus()}});
-  prompt.addEventListener('keydown',(e)=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
-  profiles();render();
+  $('profile').value=data.profile;$('profile').addEventListener('change',()=>{data.profile=$('profile').value;save();render()});
+  $('clear').addEventListener('click',()=>{if(!history().length||confirm(`Delete ${data.profile}'s saved chat from this browser?`)){data.chats[data.profile]=[];save();render()}});
+  form.addEventListener('submit',async(event)=>{event.preventDefault();const text=promptBox.value.trim();if(!text||busy||!engine)return;busy=true;promptBox.value='';history().push({role:'user',content:text});save();render();const reply=addMessage('assistant','Thinking…');$('send').disabled=true;setStatus('Thinking','busy');
+    const conversation=history().filter(m=>m.role==='user'||m.role==='assistant').slice(-20).map(m=>({role:m.role,content:m.content}));
+    try{const result=await engine.chat.completions.create({messages:conversation,temperature:.7,max_tokens:512});const answer=result.choices?.[0]?.message?.content?.trim();if(!answer)throw new Error('The model returned an empty response.');reply.textContent=answer;history().push({role:'assistant',content:answer});save();setStatus('AI ready','ready');setNotice('Your chat is saved in this browser profile.');}
+    catch(error){console.error('Chat completion failed:',error);reply.textContent=error?.message||'Could not generate a reply.';reply.parentElement.classList.add('error');setStatus('Request failed','error');setNotice('The reply failed. Try sending your message again.','error');}
+    finally{busy=false;$('send').disabled=false;promptBox.focus()}});
+  promptBox.addEventListener('keydown',(event)=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();form.requestSubmit()}});
+  render();
 </script>
 </body>
 </html>
