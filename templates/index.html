@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>LocalProof AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">L</span> LocalProof <span class="muted">AI</span></a>
+    <div class="account"><span>{{ signed_in_user.username }}</span>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="quiet-button" type="submit">Sign out</button></form>
+    </div>
+  </header>
+  <main class="chat-layout">
+    <section class="chat-panel">
+      <div class="chat-heading">
+        <div><p class="eyebrow">PRIVATE · LOCAL</p><h1>Your AI, on your machine.</h1><p class="subheading">Chat history is saved on this device and is private to your account.</p></div>
+        <button id="clear-chat" class="quiet-button" type="button">Clear history</button>
+      </div>
+      <div id="status" class="status" role="status">Checking Ollama…</div>
+      <div id="messages" class="messages" aria-live="polite">
+        {% if not messages %}<div class="welcome"><div class="sparkle">✳</div><h2>What would you like to explore?</h2><p>Ask a question, brainstorm, or learn something new.</p></div>{% endif %}
+        {% for message in messages %}<article class="message {{ message.role }}"><div class="message-label">{{ 'You' if message.role == 'user' else 'Assistant' }}</div><div class="message-content">{{ message.content }}</div></article>{% endfor %}
+      </div>
+      <form id="chat-form" class="composer">
+        <label class="sr-only" for="prompt">Your message</label>
+        <textarea id="prompt" maxlength="4000" rows="2" placeholder="Message LocalProof AI…" required></textarea>
+        <div class="composer-footer"><span>Enter to send · Shift + Enter for a new line</span><button id="send" class="send-button" type="submit">Send <span>↑</span></button></div>
+      </form>
+      <p class="disclaimer">AI can make mistakes. Verify important information.</p>
+    </section>
+    <aside class="settings-card"><p class="eyebrow">MODEL SETTINGS</p><label for="model">Choose an installed Ollama model</label><select id="model" {% if not models %}disabled{% endif %}>{% for model in models %}<option value="{{ model }}" {% if model == default_model %}selected{% endif %}>{{ model }}</option>{% endfor %}</select><p id="model-help" class="help">Models run locally through Ollama. Add your own model with <code>ollama pull</code> or <code>ollama create</code>.</p><div class="privacy-note"><span>●</span><p>Your conversations are stored in a local SQLite database. Only your account can access its history.</p></div></aside>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{{ 'Create account' if mode == 'register' else 'Sign in' }} · LocalProof AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+  <main class="auth-card">
+    <a class="brand" href="{{ url_for('login') }}"><span class="brand-mark">L</span> LocalProof <span class="muted">AI</span></a>
+    <p class="eyebrow">PRIVATE · LOCAL</p>
+    <h1>{{ 'Create your account' if mode == 'register' else 'Welcome back' }}</h1>
+    <p class="subheading">{{ 'A private AI chat, running on your own machine.' if mode == 'register' else 'Sign in to continue your private conversation.' }}</p>
+    {% with notices = get_flashed_messages(with_categories=true) %}{% for category, message in notices %}<p class="flash {{ category }}">{{ message }}</p>{% endfor %}{% endwith %}
+    <form method="post" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="username">Username</label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="32" required>
+      <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" {% if mode == 'register' %}minlength="12"{% endif %} required>
+      {% if mode == 'register' %}<small>At least 12 characters. This instance allows just two accounts.</small>{% endif %}
+      <button class="send-button auth-submit" type="submit">{{ 'Create account' if mode == 'register' else 'Sign in' }} <span>→</span></button>
+    </form>
+    {% if mode == 'login' and registrations_open %}<p class="auth-switch">New here? <a href="{{ url_for('register') }}">Create the first account</a></p>{% elif mode == 'register' %}<p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>{% else %}<p class="auth-switch">Account registration is closed (two accounts maximum).</p>{% endif %}
+    <p class="auth-foot">Your chat history stays on this device.</p>
+  </main>
+</body>
+</html>
